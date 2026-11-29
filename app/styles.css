@@ -28,7 +28,7 @@ a { color: inherit; text-decoration: none; }
 .brand-pizza { display: block; font-size: .77rem; letter-spacing: .16em; margin-top: 4px; color: var(--red); }
 .brand-mark { display: grid; place-items: center; width: 37px; height: 37px; border-radius: 50%; background: var(--red); color: #15100f; font-size: 1.4rem; }
 nav { display: flex; gap: clamp(12px, 2.8vw, 36px); align-items: center; font-weight: 700; font-size: .94rem; }
-nav a:hover, .nav-button:hover { color: var(--red); }
+nav a:hover, nav a[aria-current="page"], .nav-button:hover { color: var(--red); }
 .cart-toggle, .nav-button { border: 1px solid var(--line); background: transparent; color: var(--ink); border-radius: 6px; padding: 8px 12px; }
 .cart-toggle { display: flex; align-items: center; gap: 9px; }
 .cart-toggle span { display: grid; place-items: center; background: var(--red); color: #15100f; min-width: 23px; padding-inline: 4px; height: 23px; border-radius: 50%; font-size: .875rem; }
@@ -162,9 +162,199 @@ nav a:hover, .nav-button:hover { color: var(--red); }
 .order-status[data-status="ready"] { color: #a6e49c; }
 .order-status[data-status="paid"] { color: var(--red-hover); }
 
+.dough-page {
+  min-height: calc(100vh - var(--header-height) - var(--footer-height));
+  min-height: calc(100dvh - var(--header-height) - var(--footer-height));
+}
+.dough-heading h1 {
+  margin-bottom: 0;
+  font-family: Impact, "Arial Black", "Helvetica Neue", sans-serif;
+  font-weight: 900;
+  font-size: clamp(2rem, 5vw, 3.4rem);
+  line-height: 1;
+  letter-spacing: -.02em;
+}
+.dough-heading h1 span {
+  color: var(--red);
+  font-family: Arial, sans-serif;
+  font-size: .53em;
+  vertical-align: middle;
+}
+.dough-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+  gap: 16px;
+  align-items: start;
+}
+.dough-controls, .dough-results {
+  display: grid;
+  gap: 20px;
+}
+.dough-field {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+.dough-field legend, .dough-field label {
+  font-weight: 700;
+  font-size: .94rem;
+  color: var(--ink);
+  padding: 0;
+}
+.dough-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  align-items: start;
+}
+.pill-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.pill-button {
+  min-height: 44px;
+  padding: 8px 14px;
+  border: 1px solid #62443a;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--ink);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.pill-button:hover:not(.active) {
+  border-color: var(--red);
+  color: var(--red-hover);
+}
+.pill-button.active {
+  background: var(--red);
+  border-color: var(--red);
+  color: #1b100e;
+}
+.count-input {
+  width: 56px;
+  min-height: 40px;
+  border: 1px solid #64463c;
+  border-radius: 6px;
+  background: var(--bg);
+  color: var(--ink);
+  text-align: center;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.count-input::-webkit-inner-spin-button,
+.count-input::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+.count-input { -moz-appearance: textfield; }
+.dough-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+.dough-stat {
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--bg);
+  padding: 12px 14px;
+  display: grid;
+  gap: 2px;
+}
+.dough-stat span {
+  font-size: .82rem;
+  color: var(--muted);
+}
+.dough-stat strong {
+  font-size: 1.2rem;
+  color: var(--red-hover);
+  font-variant-numeric: tabular-nums;
+}
+.dough-ingredients {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.dough-ingredients li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 0;
+  border-bottom: 1px solid var(--line);
+}
+.dough-ingredients li:first-child {
+  border-top: 1px solid var(--line);
+}
+.dough-ingredients li > div:first-child {
+  display: grid;
+}
+.dough-ingredients li > div:first-child span {
+  font-size: .85rem;
+  color: var(--muted);
+}
+.dough-measure {
+  display: grid;
+  justify-items: end;
+  font-variant-numeric: tabular-nums;
+}
+.dough-measure span {
+  font-size: .82rem;
+  color: var(--muted);
+}
+.dough-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.dough-batch-label {
+  color: var(--muted);
+  font-size: .9rem;
+  font-variant-numeric: tabular-nums;
+}
+.dough-guide {
+  border-top: 1px solid var(--line);
+  padding-top: 14px;
+}
+.dough-guide summary {
+  cursor: pointer;
+  font-weight: 700;
+  color: var(--ink);
+  list-style-position: inside;
+  min-height: 32px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.dough-guide summary::before {
+  content: "+";
+  color: var(--red);
+  font-weight: 900;
+  font-size: 1.1rem;
+  width: 16px;
+}
+.dough-guide[open] summary::before {
+  content: "−";
+}
+.dough-guide summary::-webkit-details-marker { display: none; }
+.dough-guide ol {
+  margin: 12px 0 0;
+  padding-left: 20px;
+  display: grid;
+  gap: 8px;
+  color: var(--muted);
+  font-size: .92rem;
+}
+
 @media (max-width: 900px) {
   .wrap { width: min(100% - 48px, 1280px); }
   .hero h1 { font-size: clamp(3.1rem, 8.5vw, 5.75rem); }
+  .dough-layout { grid-template-columns: 1fr; }
 }
 @media (max-width: 700px) {
   :root { --header-height: 63px; }
@@ -184,6 +374,9 @@ nav a:hover, .nav-button:hover { color: var(--red); }
   .hero-description { margin-block: 14px 17px; }
   .pizza-grid { grid-template-columns: 1fr; }
   .menu-section { padding-block: 25px 32px; }
+  .dough-heading { flex-wrap: wrap; }
+  .dough-row { grid-template-columns: 1fr; }
+  .dough-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .section-heading { align-items: center; }
 }
 @media (max-width: 640px) {
@@ -195,5 +388,5 @@ nav a:hover, .nav-button:hover { color: var(--red); }
 
 @media (pointer: coarse) {
   .cart-toggle, .nav-button { min-height: 44px; }
-  .close, .quantity button { width: 44px; height: 44px; }
+  .close, .quantity button, .count-input { min-width: 44px; min-height: 44px; }
 }
