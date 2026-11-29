@@ -8,7 +8,8 @@ export function AppHeader({ signedIn = false, staff = false }: { signedIn?: bool
   return <header className="store-header"><div className="wrap header-inner">
     <Brand />
     <nav aria-label="Main navigation">
-      <Link href="/#menu">Menu</Link>
+      <Link href="/#menu" className="nav-menu">Menu</Link>
+      <Link href="/dough">Dough</Link>
       {signedIn ? <Link href="/orders">My orders</Link> : null}
       {staff ? <Link href="/staff">Staff</Link> : null}
       {signedIn ? <form action={signOut}><button className="nav-button">Sign out</button></form> : null}

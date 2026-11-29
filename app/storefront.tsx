@@ -1,6 +1,7 @@
 'use client'
 
 import Link from 'next/link'
+import { usePathname } from 'next/navigation'
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
 import { type Cart, type PizzaId, maxQuantity, menu, money, orderItems, pickup } from '../lib/menu'
 import { Brand } from './brand'
@@ -21,7 +22,7 @@ export function MenuLink({ children, className, onNavigate }: {
   className: string
   onNavigate?: () => void
 }) {
-  return <a href="#menu" className={className} onClick={event => {
+  return <Link href="/#menu" className={className} onClick={event => {
     if (event.defaultPrevented || event.button !== 0 ||
       event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
 
@@ -34,7 +35,7 @@ export function MenuLink({ children, className, onNavigate }: {
     const animate = window.matchMedia('(prefers-reduced-motion: no-preference)').matches
     section.focus({ preventScroll: true })
     section.scrollIntoView({ behavior: animate ? 'smooth' : 'instant' })
-  }}>{children}</a>
+  }}>{children}</Link>
 }
 
 function TrashIcon() {
@@ -56,6 +57,7 @@ function readCart(): SavedCart {
 }
 
 export function Storefront({ customerId, staff, children }: { customerId?: string; staff: boolean; children: ReactNode }) {
+  const pathname = usePathname()
   const [saved, setSaved] = useState<SavedCart>({ items: {} })
   const [notice, setNotice] = useState('')
   const [error, setError] = useState('')
@@ -142,6 +144,7 @@ export function Storefront({ customerId, staff, children }: { customerId?: strin
         <Brand />
         <nav aria-label="Main navigation">
           <MenuLink className="nav-menu">Menu</MenuLink>
+          <Link href="/dough" aria-current={pathname === '/dough' ? 'page' : undefined}>Dough</Link>
           {staff ? <Link href="/staff">Staff</Link> : null}
           <Link href={customerId ? '/orders' : '/account'}>{customerId ? 'My orders' : 'Sign in'}</Link>
           <button className="cart-toggle" aria-haspopup="dialog" aria-controls="cart-dialog" onClick={openCart}>
