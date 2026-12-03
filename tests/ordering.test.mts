@@ -3,6 +3,14 @@ import { createHmac } from 'node:crypto'
 import test from 'node:test'
 import { orderItems } from '../lib/menu.ts'
 import { matchesOrder, validSignature, type CheckoutSession } from '../lib/stripe.ts'
+import {
+  closedNotice,
+  defaultClosedMessage,
+  maxClosedMessageLength,
+  normalizeClosedMessage,
+  parseStoreStatus,
+  resolveEnvStoreStatus,
+} from '../lib/store.ts'
 import type { Order } from '../lib/orders.ts'
 
 test('checkout validates quantities and uses the catalog prices', () => {
@@ -43,4 +51,30 @@ test('only a matching test Checkout Session can update an order', () => {
   assert.equal(matchesOrder({ ...session, currency: 'eur' }, order), false)
   assert.equal(matchesOrder({ ...session, metadata: {} }, order), false)
   assert.equal(matchesOrder(session, { ...order, stripe_session_id: 'cs_test_other' }), false)
+})
+
+test('store status normalizes notes, defaults closed on missing rows, and resolves env fallback', () => {
+  assert.equal(normalizeClosedMessage('  Back   next\nSaturday!  '), 'Back next Saturday!')
+  assert.equal(normalizeClosedMessage(null), '')
+  assert.equal(normalizeClosedMessage('a'.repeat(maxClosedMessageLength + 25)).length, maxClosedMessageLength)
+
+  assert.equal(closedNotice({ closedMessage: '' }), defaultClosedMessage)
+  assert.equal(closedNotice({ closedMessage: 'Back Sunday at 5pm.' }), 'Back Sunday at 5pm.')
+
+  assert.deepEqual(parseStoreStatus(undefined), { orderingOpen: false, closedMessage: '', updatedAt: null })
+  assert.deepEqual(
+    parseStoreStatus({ ordering_open: true, closed_message: '  See you soon ', updated_at: '2026-12-02T00:00:00Z' }),
+    { orderingOpen: true, closedMessage: 'See you soon', updatedAt: '2026-12-02T00:00:00Z' },
+  )
+  assert.equal(parseStoreStatus({ ordering_open: 'true' }).orderingOpen, false)
+
+  assert.deepEqual(resolveEnvStoreStatus({}), { orderingOpen: false, closedMessage: '', updatedAt: null })
+  assert.deepEqual(
+    resolveEnvStoreStatus({ ORDERING_OPEN: 'true', ORDERING_CLOSED_MESSAGE: '  Next week! ' }),
+    { orderingOpen: true, closedMessage: 'Next week!', updatedAt: null },
+  )
+  assert.deepEqual(
+    resolveEnvStoreStatus({ ORDERING_OPEN: 'FALSE', ORDERING_CLOSED_MESSAGE: 'Sold out' }),
+    { orderingOpen: false, closedMessage: 'Sold out', updatedAt: null },
+  )
 })

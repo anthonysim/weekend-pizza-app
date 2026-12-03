@@ -46,7 +46,9 @@ where email = 'staff@example.com' and email_confirmed_at is not null
 on conflict do nothing;
 ```
 
-The staff account can open [the pickup queue](http://localhost:3000/staff). Each paid order moves from Paid to Ready for pickup to Picked up. Customer order details refresh automatically while the tab is visible.
+The staff account can open [the pickup queue](http://localhost:3000/staff). Use the **Weekend ordering** control at the top of `/staff` to open or pause ordering live and set an optional closed notice (for example, `Back next Saturday!`). Each paid order moves from Paid to Ready for pickup to Picked up. Customer order details refresh automatically while the tab is visible.
+
+When running without Supabase configured yet, you can toggle ordering by setting `ORDERING_OPEN=true` (or `false`) and an optional `ORDERING_CLOSED_MESSAGE` in `.env.local`, or by changing `fallbackStoreStatus` in [lib/store.ts](lib/store.ts).
 
 ## Verification
 
