@@ -3,6 +3,7 @@ import { appURL, backend } from '../../../lib/backend'
 import { orderItems } from '../../../lib/menu'
 import { findOrder, validId, type Order } from '../../../lib/orders'
 import { getSession } from '../../../lib/session'
+import { closedNotice, getStoreStatus } from '../../../lib/store'
 import { createCheckout, matchesOrder, retrieveCheckout } from '../../../lib/stripe'
 
 export async function POST(request: NextRequest) {
@@ -18,6 +19,13 @@ export async function POST(request: NextRequest) {
     if (!session?.user.email) return NextResponse.json({ error: 'Sign in to check out.' }, { status: 401 })
 
     let order = await findOrder(id, session.user.id, session.token)
+    if (order && order.status !== 'pending') {
+      return NextResponse.json(order.status === 'expired' ? { expired: true } : { url: `/orders/${id}` })
+    }
+    const storeStatus = await getStoreStatus()
+    if (!storeStatus.orderingOpen) {
+      return NextResponse.json({ error: closedNotice(storeStatus), closed: true }, { status: 409 })
+    }
     if (!order) {
       await backend('/rest/v1/orders?on_conflict=id', {
         method: 'POST', privileged: true, prefer: 'resolution=ignore-duplicates',

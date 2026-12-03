@@ -8,10 +8,18 @@ import { Brand } from './brand'
 import { cartKey } from '../lib/cart'
 
 type SavedCart = { items: Cart; id?: string; owner?: string }
-const AddToCart = createContext<(id: PizzaId) => void>(() => undefined)
+const StorefrontCart = createContext<{ add: (id: PizzaId) => void; orderingOpen: boolean }>({
+  add: () => undefined,
+  orderingOpen: true,
+})
 
 export function AddPizza({ id, name }: { id: PizzaId; name: string }) {
-  const add = useContext(AddToCart)
+  const { add, orderingOpen } = useContext(StorefrontCart)
+  if (!orderingOpen) {
+    return <button className="button outlined" type="button" disabled aria-label={`${name} — ordering closed`}>
+      Ordering closed
+    </button>
+  }
   return <button className="button outlined" aria-label={`Add ${name} to cart`} onClick={() => add(id)}>
     <span aria-hidden="true">+</span> Add to cart
   </button>
@@ -56,7 +64,12 @@ function readCart(): SavedCart {
   }
 }
 
-export function Storefront({ customerId, staff, children }: { customerId?: string; staff: boolean; children: ReactNode }) {
+export function Storefront({ customerId, staff, orderingOpen = true, children }: {
+  customerId?: string
+  staff: boolean
+  orderingOpen?: boolean
+  children: ReactNode
+}) {
   const pathname = usePathname()
   const [saved, setSaved] = useState<SavedCart>({ items: {} })
   const [notice, setNotice] = useState('')
@@ -69,7 +82,7 @@ export function Storefront({ customerId, staff, children }: { customerId?: strin
 
   useEffect(() => {
     setSaved(readCart())
-    if (new URLSearchParams(window.location.search).get('cart') === 'open') dialog.current?.showModal()
+    if (orderingOpen && new URLSearchParams(window.location.search).get('cart') === 'open') dialog.current?.showModal()
     const sync = () => setSaved(readCart())
     window.addEventListener('pageshow', sync)
     window.addEventListener('storage', sync)
@@ -77,9 +90,10 @@ export function Storefront({ customerId, staff, children }: { customerId?: strin
       window.removeEventListener('pageshow', sync)
       window.removeEventListener('storage', sync)
     }
-  }, [])
+  }, [orderingOpen])
 
   function openCart() {
+    if (!orderingOpen) return
     dialog.current?.showModal()
   }
 
@@ -93,6 +107,7 @@ export function Storefront({ customerId, staff, children }: { customerId?: strin
   }
 
   function change(id: PizzaId, delta: number) {
+    if (!orderingOpen) return
     const quantity = (saved.items[id] ?? 0) + delta
     if (quantity > maxQuantity) {
       setNotice(`Up to ${maxQuantity} of each pizza per order.`)
@@ -147,17 +162,17 @@ export function Storefront({ customerId, staff, children }: { customerId?: strin
           <Link href="/dough" aria-current={pathname === '/dough' ? 'page' : undefined}>Dough</Link>
           {staff ? <Link href="/staff">Staff</Link> : null}
           <Link href={customerId ? '/orders' : '/account'}>{customerId ? 'My orders' : 'Sign in'}</Link>
-          <button className="cart-toggle" aria-haspopup="dialog" aria-controls="cart-dialog" onClick={openCart}>
+          {orderingOpen ? <button className="cart-toggle" aria-haspopup="dialog" aria-controls="cart-dialog" onClick={openCart}>
             Cart <span>{count}</span>
-          </button>
+          </button> : null}
         </nav>
       </div>
     </header>
 
-    <AddToCart.Provider value={id => change(id, 1)}>{children}</AddToCart.Provider>
-    <p role="status" className="sr-only">{notice} {count ? `${count} in cart.` : ''}</p>
+    <StorefrontCart.Provider value={{ add: id => change(id, 1), orderingOpen }}>{children}</StorefrontCart.Provider>
+    <p role="status" className="sr-only">{notice} {orderingOpen && count ? `${count} in cart.` : ''}</p>
 
-    {count > 0 ? <button className="button primary floating-cart" aria-haspopup="dialog"
+    {orderingOpen && count > 0 ? <button className="button primary floating-cart" aria-haspopup="dialog"
       aria-controls="cart-dialog" aria-label={`View cart, ${count} ${count === 1 ? 'item' : 'items'}, ${money(total)}`}
       onClick={openCart}>
       <span className="floating-cart-count" aria-hidden="true">{count}</span>
